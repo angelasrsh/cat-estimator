@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+outputs/
+*.pt
+
+# Code-only repo: no photos, videos or datasets (keep the empty folder structure)
+data/**
+!data/**/
+!data/**/.gitkeep
+*.mov
+*.mp4
+
+# Website data: personal journal, check-in photos, demo friend photo
+app/journal.json
+app/static/entries/
+app/static/friends/

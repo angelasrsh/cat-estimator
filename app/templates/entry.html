@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Daily Cat: {{ day }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body class="wide"><div class="card">
+<a href="{{ url_for('index') }}">← back</a>
+<h1>{{ day }}: {{ e.mood }} ({{ (e.confidence * 100) | int }}%)</h1>
+<img class="full" src="{{ url_for('static', filename='entries/' + e.img) }}">
+<h2>Why</h2>
+<ul>{% for r in e.reasons %}<li>{{ r }}</li>{% else %}<li>(classifier not implemented yet)</li>{% endfor %}</ul>
+{% if e.note %}<p>📝 {{ e.note }}</p>{% endif %}
+</div></body></html>

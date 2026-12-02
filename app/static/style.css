@@ -1,0 +1,150 @@
+/* ===== My Daily Cat: light purple + pastel theme ===== */
+:root {
+  --bg: #f4eefc;          /* page background (light lavender) */
+  --card: #ffffffee;
+  --purple: #a98bd8;      /* buttons, accents */
+  --purple-dark: #7a5bb5;
+  --ink: #4a3d63;         /* text */
+  --muted: #9a8fb0;
+  /* pastel mood colors (site only; the video overlay keeps config.MOOD_COLORS_BGR) */
+  --relaxed: #bfe8d6;  --relaxed-ink: #2f6b55;
+  --alert:   #c4def7;  --alert-ink:   #2c5b86;
+  --annoyed: #f7c6d0;  --annoyed-ink: #8a3247;
+  --scared:  #dccfee;  --scared-ink:  #574a70;
+  --playful: #f9e3ad;  --playful-ink: #7a5b12;
+  --unknown: #e8e6ec;  --unknown-ink: #666;
+}
+
+body {
+  font-family: "Nunito", system-ui, sans-serif; color: var(--ink); margin: 0 auto; padding: 16px;
+  max-width: 480px;
+  background-color: var(--bg);
+  /* repeating diamond (offset-grid) pattern of filled fish with a see-through eye */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='80'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cellipse cx='-5' cy='0' rx='15' ry='10' fill='%23e5d9f6'/%3E%3Cpolygon points='7,0 19,-10 18,10' fill='%23e5d9f6'/%3E%3Ccircle cx='-13' cy='-2' r='2.4' fill='%23f4eefc'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' x='55' y='40'/%3E%3Cuse href='%23f' x='0' y='0'/%3E%3Cuse href='%23f' x='110' y='0'/%3E%3Cuse href='%23f' x='0' y='80'/%3E%3Cuse href='%23f' x='110' y='80'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+body.home, body.wide { max-width: 1150px; }
+h1, h2, h3, .btn, .chip, .streak, .mood { font-family: "Fredoka", "Nunito", system-ui, sans-serif; }
+h1 { color: var(--purple-dark); margin: 8px 0; font-size: 2rem; }
+h1 .sub { color: var(--muted); font-weight: 500; font-size: 1.3rem; }
+h2 { color: var(--purple-dark); margin: 0 0 12px; font-size: 1.25rem; }
+a { color: var(--purple-dark); }
+.muted { color: var(--muted); font-size: .9rem; }
+.center { text-align: center; }
+
+header, header.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.streak { font-size: 1.2rem; font-weight: 600; background: var(--card); padding: 8px 16px; border-radius: 999px;
+          box-shadow: 0 2px 8px #7a5bb522; }
+.streak b { font-size: 1.4rem; color: var(--purple-dark); }
+
+.card { background: var(--card); border-radius: 20px; padding: 18px; box-shadow: 0 4px 18px #7a5bb51f;
+        margin-bottom: 18px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.two-col > .card { margin-bottom: 0; }
+section.two-col { margin-bottom: 18px; }
+
+.btn { display: inline-block; background: var(--purple); color: #fff; border: 0; border-radius: 14px;
+       padding: 12px 20px; font-size: 1rem; font-weight: 600; margin: 8px 0; cursor: pointer;
+       text-decoration: none; box-shadow: 0 3px 0 var(--purple-dark); transition: transform .1s; }
+.btn:hover { transform: translateY(-1px); background: #b59ae0; }
+.btn.small { padding: 8px 14px; font-size: .9rem; }
+.btn.big { font-size: 1.3rem; padding: 14px 32px; letter-spacing: .3px; margin: 4px 0 18px; }
+
+input[type=text], textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd0f0;
+  box-sizing: border-box; font-family: inherit; color: var(--ink); background: #fff; }
+
+/* today + friends */
+.today-photo img, img.full { width: 100%; border-radius: 14px; display: block; }
+.caption { margin: 10px 0 0; }
+.checkin { text-align: center; }
+.friend { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.friend img { width: 42%; border-radius: 14px; object-fit: cover; aspect-ratio: 4 / 5; }
+.reasons { padding-left: 18px; margin: 6px 0; font-size: .9rem; }
+.add-friend { display: flex; gap: 8px; align-items: center; }
+.add-friend .btn { white-space: nowrap; margin: 0; }
+
+/* mood chips + calendar days share the same pastel classes */
+.chip { display: inline-block; padding: 2px 12px; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+.m-relaxed, .m-friendly { background: var(--relaxed); color: var(--relaxed-ink); }
+.m-alert   { background: var(--alert);   color: var(--alert-ink); }
+.m-annoyed { background: var(--annoyed); color: var(--annoyed-ink); }
+.m-scared  { background: var(--scared);  color: var(--scared-ink); }
+.m-playful { background: var(--playful); color: var(--playful-ink); }
+.m-unknown { background: var(--unknown); color: var(--unknown-ink); }
+
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.dow { text-align: center; font-size: .8rem; color: var(--muted); font-weight: 700; }
+.day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 12px;
+       background: #f1ebf9; color: var(--ink); font-size: .95rem; cursor: pointer; transition: transform .1s; }
+.day:hover, .day:focus { transform: scale(1.08); outline: 2px solid var(--purple); }
+.day.other { opacity: .35; }
+/* days with a check-in take their pastel mood color (beats the plain .day background) */
+.day.m-relaxed, .day.m-friendly { background: var(--relaxed); color: var(--relaxed-ink); font-weight: 700; }
+.day.m-alert { background: var(--alert); color: var(--alert-ink); font-weight: 700; }
+.day.m-annoyed { background: var(--annoyed); color: var(--annoyed-ink); font-weight: 700; }
+.day.m-scared { background: var(--scared); color: var(--scared-ink); font-weight: 700; }
+.day.m-playful { background: var(--playful); color: var(--playful-ink); font-weight: 700; }
+.day.is-today { box-shadow: inset 0 0 0 2px var(--purple-dark); font-weight: 700; }
+.legend { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* hover preview */
+.preview img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 14px; display: block; }
+.pv-label { margin: 10px 0 4px; }
+.bar { background: #ece4f7; height: 10px; border-radius: 5px; overflow: hidden; margin: 4px 0 8px; }
+.bar div { height: 100%; background: var(--purple); }
+.bar div.m-relaxed { background: #7fcfaa; } .bar div.m-alert { background: #86b9ec; }
+.bar div.m-annoyed { background: #ee93a6; } .bar div.m-scared { background: #b6a2d8; }
+.preview table, .panel table { width: 100%; font-size: .85rem; border-collapse: collapse; margin-bottom: 8px; }
+.preview td { padding: 2px 0; border-bottom: 1px solid #eee6f7; }
+.preview td:last-child { text-align: right; font-family: monospace; }
+#pvLink { display: block; margin-top: 6px; }
+
+pre { background: #faf7fe; padding: 12px; border-radius: 12px; font-size: 1.1rem; white-space: pre-wrap; }
+details { margin-top: 10px; }
+
+@media (max-width: 760px) {
+  .two-col { grid-template-columns: 1fr; }
+  h1 { font-size: 1.6rem; } h1 .sub { display: block; font-size: 1rem; }
+}
+
+/* ===== Analyze page: photo left, mood panel right (stacks on phones) ===== */
+.upload { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.upload .hint { color: var(--muted); font-size: .9rem; }
+.upload .spinner { display: none; font-weight: bold; color: var(--purple-dark); }
+.upload.busy .spinner { display: inline; }
+.error { color: #b0405a; font-weight: bold; text-align: center; }
+.result { display: flex; gap: 20px; align-items: flex-start; margin-top: 12px; }
+.result .photo { flex: 2; min-width: 0; background: var(--card); padding: 12px; border-radius: 20px; }
+.result .photo img { width: 100%; border-radius: 14px; display: block; }
+.fname { color: var(--muted); font-size: .85rem; }
+.panel { flex: 1; min-width: 260px; background: var(--card); color: var(--ink); border-radius: 20px; padding: 20px;
+         border-top: 10px solid var(--mood); box-shadow: 0 4px 18px #7a5bb51f; }
+.panel .mood { font-size: 2.6rem; font-weight: 700; color: var(--purple-dark); margin: 4px 0; }
+.panel .small { color: var(--muted); font-size: .85rem; }
+.panel .bar div { background: var(--mood); }
+.panel h3 { margin: 16px 0 6px; font-size: 1rem; color: var(--purple-dark); }
+.panel ul { padding-left: 18px; margin: 0; }
+.panel li { margin: 4px 0; }
+.panel td { padding: 3px 0; border-bottom: 1px solid #eee6f7; }
+.panel td:last-child { text-align: right; font-family: monospace; }
+@media (max-width: 700px) { .result { flex-direction: column; } .panel { width: 100%; box-sizing: border-box; } }
+
+/* "wrong mood?" correction buttons in the preview */
+.fix { background: #faf7fe; border-radius: 12px; padding: 10px; margin: 6px 0 10px; }
+.fix-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.fix-btn { border: 0; cursor: pointer; font-size: .9rem; padding: 6px 14px; transition: transform .1s; }
+.fix-btn:hover { transform: scale(1.07); box-shadow: 0 2px 6px #7a5bb533; }
+
+/* pinned calendar day (click to keep its entry in the preview) */
+.day.pinned { outline: 3px solid var(--purple-dark); transform: scale(1.08); }
+.pin-note { background: #efe6fb; color: var(--purple-dark); border-radius: 10px; padding: 6px 10px;
+            font-size: .85rem; margin: -4px 0 10px; font-weight: 600; }
+
+/* "How the mood score works" box under the calendar */
+.breakdown { margin-top: 16px; background: #faf7fe; border-radius: 14px; padding: 12px 14px; }
+.breakdown h3 { margin: 0 0 6px; color: var(--purple-dark); font-size: 1.05rem; }
+.breakdown p { margin: 0 0 8px; }
+.breakdown dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; font-size: .88rem; }
+.breakdown dt { font-weight: 700; color: var(--purple-dark); }
+.breakdown dd { margin: 0; }
+@media (max-width: 760px) { .breakdown dl { grid-template-columns: 1fr; } .breakdown dd { margin-bottom: 6px; } }

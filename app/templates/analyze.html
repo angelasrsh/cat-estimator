@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Mood Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body class="wide">
+<header><h1>Cat Mood Analyzer 🔍</h1><a href="{{ url_for('index') }}">← My Daily Cat</a></header>
+
+<form class="upload" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+  <label class="btn">📁 Choose a photo
+    <input type="file" name="photo" accept="image/*" onchange="this.form.classList.add('busy'); this.form.submit()" hidden>
+  </label>
+  <span class="hint">Side view of the whole cat works best. Analysis takes a few seconds.</span>
+  <span class="spinner">Analyzing…</span>
+</form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if r %}
+<div class="result">
+  <div class="photo">
+    <img src="{{ url_for('static', filename='entries/' + img) }}" alt="analyzed photo">
+    <p class="fname">{{ name }}</p>
+  </div>
+  <aside class="panel" style="--mood: var(--{{ r.mood }})">
+    <div class="small">MOOD</div>
+    <div class="mood">{{ r.mood | upper }}</div>
+    {% if r.level %}<div class="small">level {{ r.level }} of 4 (relaxed → scared)</div>{% endif %}
+    <div class="bar"><div style="width: {{ (r.confidence * 100) | int }}%"></div></div>
+    <div class="small">confidence {{ (r.confidence * 100) | int }}%</div>
+    <h3>Why</h3>
+    <ul>{% for x in r.reasons %}<li>{{ x }}</li>{% else %}<li>no usable features</li>{% endfor %}</ul>
+    {% if r.feats %}
+    <h3>Measurements</h3>
+    <table>{% for k, v in r.feats.items() %}<tr><td>{{ k }}</td><td>{{ '%.2f' | format(v) }}</td></tr>{% endfor %}</table>
+    {% endif %}
+    <div class="small">processed in {{ r.ms | int }} ms</div>
+  </aside>
+</div>
+{% endif %}
+</body></html>

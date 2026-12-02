@@ -1,0 +1,218 @@
+<!doctype html>
+<html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>My Daily Cat | A Cat Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body class="home">
+
+<header class="top">
+  <h1>My Daily Cat 😹 <span class="sub">| A Cat Tracker</span></h1>
+  <div class="streak">Streak 🔥 <b>{{ streak }}</b></div>
+</header>
+
+<div class="center"><a class="btn big" href="{{ url_for('analyze') }}">🔍 Analyze any photo</a></div>
+
+<!-- Row 1: today's cat | friends -->
+<section class="two-col">
+  <div class="card">
+    <h2>Today's cat</h2>
+    {% if entry %}
+      <a class="today-photo" href="{{ url_for('entry', day=today.isoformat()) }}">
+        <img src="{{ url_for('static', filename='entries/' + entry.img) }}" alt="today's cat">
+      </a>
+      <p class="caption">Today: <span class="chip m-{{ entry.mood }}">{{ entry.mood }}</span>
+        {{ (entry.confidence * 100) | int }}% sure. Come back tomorrow!</p>
+    {% else %}
+      <form class="checkin" action="{{ url_for('checkin') }}" method="post" enctype="multipart/form-data">
+        <p>Snap a <b>side-view</b> photo of your cat.</p>
+        <label class="btn">📷 Today's check-in
+          <input type="file" name="photo" accept="image/*" capture="environment" onchange="this.form.submit()" hidden>
+        </label>
+        <input type="text" name="note" placeholder="Note (optional): zoomies at 9pm...">
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Friends' cats</h2>
+    {% for f in friends %}
+      <div class="friend">
+        <img src="{{ url_for('static', filename=f.img) }}" alt="{{ f.name }}">
+        <div>
+          <div class="fname"><b>{{ f.name }}</b> <span class="muted">{{ f.owner }}</span></div>
+          <div><span class="chip m-{{ f.mood }}">{{ f.mood }}</span> <span class="muted">{{ f.when }}</span></div>
+          <ul class="reasons">{% for r in f.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+    {% endfor %}
+    <form class="add-friend" onsubmit="addFriend(event)">
+      <input type="text" id="friendName" placeholder="Friend's username" required>
+      <button class="btn small">➕ Add friend</button>
+    </form>
+    <p id="friendMsg" class="muted"></p>
+  </div>
+</section>
+
+<!-- Row 2: calendar | hover preview -->
+<section class="two-col">
+  <div class="card">
+    <h2>{{ today.strftime('%B %Y') }}</h2>
+    <div class="cal">
+      {% for d in ['S','M','T','W','T','F','S'] %}<div class="dow">{{ d }}</div>{% endfor %}
+      {% for week in weeks %}{% for d in week %}
+        {% set e = j.get(d.isoformat()) %}
+        <div class="day {{ 'other' if d.month != today.month }} {{ 'm-' + e.mood if e }} {{ 'is-today' if d == today }}"
+             data-day="{{ d.isoformat() }}" tabindex="0">{{ d.day }}</div>
+      {% endfor %}{% endfor %}
+    </div>
+    <div class="legend">
+      {% for m in ['relaxed', 'alert', 'annoyed', 'scared'] %}<span class="chip m-{{ m }}">{{ m }}</span>{% endfor %}
+    </div>
+
+    <div class="breakdown">
+      <h3>How the mood score works</h3>
+      <p class="muted">Each body cue casts a vote from 1 (<b>relaxed</b>) to 4 (<b>scared</b>). The mood is the
+        weighted average of the votes; <b>confidence</b> is how much the votes agree.</p>
+      <dl>
+        <dt>h/w <span class="muted">(height_norm)</span></dt>
+        <dd>Body height ÷ width. Tall = sitting up; low and long = lying down, or slinking if the tail is down.</dd>
+        <dt>solidity</dt>
+        <dd>How compact the outline is (1.0 = a smooth blob). A tidy loaf is high; legs or a paw sticking out lowers it.</dd>
+        <dt>leg_fill</dt>
+        <dd>How much of the bottom strip the body covers. High = legs tucked under.</dd>
+        <dt>arch</dt>
+        <dd>How much the back bulges above a straight line.</dd>
+        <dt>tail angle</dt>
+        <dd>Direction from tail base to tip: −90° straight down, 0° flat, +90° up. Held down = tense; extended = loose.
+          Hidden tail = a weak "relaxed" vote.</dd>
+        <dt>pupil size</dt>
+        <dd>Widest round pupil ÷ face width. Big round "boba eyes" = annoyed or scared; slits in bright light don't count.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card preview" id="preview">
+    <h2 id="pvDate">Hover a day</h2>
+    <div id="pvPin" class="pin-note" hidden>📌 Pinned. Click the day again (or another day) to change.</div>
+    <div id="pvEmpty" class="muted">Hover over a day to peek, click it to pin it here.</div>
+    <div id="pvBody" hidden>
+      <img id="pvImg" alt="">
+      <div class="pv-label"><span id="pvMood" class="chip"></span> <span id="pvConf" class="muted"></span></div>
+      <div class="bar"><div id="pvBar"></div></div>
+      <ul id="pvReasons" class="reasons"></ul>
+      <table id="pvFeats"></table>
+      <div class="fix">
+        <div class="muted">Did we get the mood wrong? Tap the right one:</div>
+        <div id="pvFix" class="fix-btns"></div>
+        <div id="pvFixMsg" class="muted"></div>
+      </div>
+      <label class="muted" for="pvNote">Note</label>
+      <textarea id="pvNote" rows="2" placeholder="What was your cat up to?"></textarea>
+      <button class="btn small" onclick="saveNote()">💾 Save note</button> <span id="pvSaved" class="muted"></span>
+      <a id="pvLink" class="muted" href="#">open full entry →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Share: one column -->
+<section class="card">
+  <h2>Share</h2>
+  <pre id="share">{{ share }}</pre>
+  <button class="btn small" onclick="navigator.clipboard.writeText(document.getElementById('share').innerText)">📋 Copy</button>
+  <details><summary>Add a past day (seed from family photos)</summary>
+    <form action="{{ url_for('checkin') }}" method="post" enctype="multipart/form-data">
+      <input type="date" name="date" required> <input type="file" name="photo" accept="image/*" required>
+      <button class="btn small">Add</button>
+    </form>
+  </details>
+</section>
+
+<script>
+const J = {{ j | tojson }};
+const IMG = "{{ url_for('static', filename='entries/') }}";
+const ENTRY = "{{ url_for('entry', day='DAY') }}";
+let current = null;
+
+function show(day) {
+  const e = J[day];
+  current = day;
+  const nice = new Date(day + "T12:00").toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"});
+  document.getElementById("pvDate").textContent = nice;
+  document.getElementById("pvEmpty").hidden = !!e;
+  document.getElementById("pvBody").hidden = !e;
+  if (!e) { document.getElementById("pvEmpty").textContent = "No check-in that day."; return; }
+  document.getElementById("pvImg").src = IMG + e.img;
+  const mood = document.getElementById("pvMood");
+  mood.textContent = e.mood; mood.className = "chip m-" + e.mood;
+  document.getElementById("pvConf").textContent = Math.round(e.confidence * 100) + "% confidence";
+  document.getElementById("pvBar").style.width = Math.round(e.confidence * 100) + "%";
+  document.getElementById("pvBar").className = "m-" + e.mood;
+  document.getElementById("pvReasons").innerHTML = (e.reasons || []).map(r => `<li>${r}</li>`).join("");
+  document.getElementById("pvFeats").innerHTML = Object.entries(e.feats || {})
+    .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  const moods = ["relaxed", "alert", "annoyed", "scared"];
+  document.getElementById("pvFix").innerHTML = moods.filter(m => m !== e.mood)
+    .map(m => `<button class="chip m-${m} fix-btn" onclick="fixMood('${m}')">${m}</button>`).join("");
+  document.getElementById("pvFixMsg").textContent = e.predicted && e.predicted !== e.mood
+    ? `You corrected this (the tracker guessed ${e.predicted}).` : "";
+  document.getElementById("pvNote").value = e.note || "";
+  document.getElementById("pvSaved").textContent = "";
+  document.getElementById("pvLink").href = ENTRY.replace("DAY", day);
+}
+
+async function saveNote() {
+  if (!current) return;
+  const note = document.getElementById("pvNote").value;
+  const res = await fetch("/note/" + current, {method: "POST", headers: {"Content-Type": "application/json"},
+                                               body: JSON.stringify({note})});
+  document.getElementById("pvSaved").textContent = res.ok ? "saved ✓" : "could not save";
+  if (res.ok) J[current].note = note;
+}
+
+async function fixMood(mood) {
+  if (!current) return;
+  const res = await fetch("/label/" + current, {method: "POST", headers: {"Content-Type": "application/json"},
+                                                body: JSON.stringify({mood})});
+  if (!res.ok) { document.getElementById("pvFixMsg").textContent = "could not save"; return; }
+  const data = await res.json();
+  J[current].predicted = data.predicted; J[current].mood = mood;
+  const cell = document.querySelector(`.day[data-day="${current}"]`);   // recolor the calendar day
+  cell.className = cell.className.replace(/\bm-\w+/g, "").trim() + " m-" + mood;
+  show(current);
+  document.getElementById("pvFixMsg").textContent = `Thanks! Changed to ${mood}` +
+    (data.predicted !== mood ? ` (the tracker guessed ${data.predicted}).` : " (back to the tracker's guess).");
+}
+
+function addFriend(ev) {
+  ev.preventDefault();
+  const n = document.getElementById("friendName");
+  document.getElementById("friendMsg").textContent = `Friend request sent to ${n.value} 💌`;
+  n.value = "";
+}
+
+document.querySelectorAll(".day[data-day]").forEach(el => {
+  el.addEventListener("mouseenter", () => { if (!pinned) show(el.dataset.day); });   // peek
+  el.addEventListener("click", () => pin(el.dataset.day));                            // pin / unpin (tap on phones)
+  el.addEventListener("keydown", ev => { if (ev.key === "Enter") pin(el.dataset.day); });
+});
+// leaving the calendar without a pin goes back to the pinned day / today
+document.querySelector(".cal").addEventListener("mouseleave", () => {
+  if (!pinned && J["{{ today.isoformat() }}"]) show("{{ today.isoformat() }}");
+});
+
+let pinned = null;
+function pin(day) {
+  document.querySelectorAll(".day.pinned").forEach(d => d.classList.remove("pinned"));
+  if (pinned === day) { pinned = null; }                     // clicking the pinned day again unpins
+  else {
+    pinned = day; show(day);
+    document.querySelector(`.day[data-day="${day}"]`).classList.add("pinned");
+  }
+  document.getElementById("pvPin").hidden = !pinned;
+}
+{% if entry %}show("{{ today.isoformat() }}");{% endif %}
+</script>
+</body></html>
